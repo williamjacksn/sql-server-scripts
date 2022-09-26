@@ -1,9 +1,9 @@
 import notch
-import sql
+import db
 
 log = notch.make_log('sql-test')
 
-cnx = sql.get_connection()
+cnx = db.get_connection()
 cur = cnx.cursor()
 cur.execute('select @@version')
 row = cur.fetchone()
