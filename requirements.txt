@@ -6,5 +6,7 @@
 #
 --extra-index-url https://alpine-wheels.github.io/index
 
+notch==2022.1
+    # via -r requirements.in
 pyodbc==4.0.34
     # via -r requirements.in
