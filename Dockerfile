@@ -7,6 +7,8 @@ RUN /usr/bin/wget "${MSODBCSQL_URL}" \
  && /bin/echo " " | /sbin/apk add --allow-untrusted --no-cache "${MSODBCSQL_FILE}" \
  && /bin/rm "${MSODBCSQL_FILE}"
 
+RUN /sbin/apk add --no-cache libcurl
+
 RUN /usr/sbin/adduser -g python -D python
 
 USER python
