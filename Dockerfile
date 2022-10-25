@@ -1,4 +1,4 @@
-FROM python:3.10.7-alpine3.16
+FROM python:3.11.0-alpine3.16
 
 ARG MSODBCSQL_FILE="msodbcsql18_18.1.1.1-1_amd64.apk"
 ARG MSODBCSQL_URL="https://download.microsoft.com/download/b/9/f/b9f3cce4-3925-46d4-9f46-da08869c6486/${MSODBCSQL_FILE}"
