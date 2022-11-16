@@ -8,5 +8,5 @@
 
 notch==2022.1
     # via -r requirements.in
-pyodbc==4.0.34
+pyodbc==4.0.35
     # via -r requirements.in
