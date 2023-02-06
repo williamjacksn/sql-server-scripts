@@ -8,5 +8,7 @@
 
 notch==2022.1
     # via -r requirements.in
+psycopg2==2.9.5
+    # via -r requirements.in
 pyodbc==4.0.35
     # via -r requirements.in
