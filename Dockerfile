@@ -8,7 +8,11 @@ RUN /usr/bin/wget "${MSODBCSQL_URL}" \
  && /bin/echo " " | /sbin/apk add --allow-untrusted --no-cache "${MSODBCSQL_FILE}" \
  && /bin/rm "${MSODBCSQL_FILE}"
 
+# msodbc connections require libcurl
 RUN /sbin/apk add --no-cache libcurl
+
+# psycopg2 requires libpq
+RUN /sbin/apk add --no-cache libpq
 
 RUN /usr/sbin/adduser -g python -D python
 
