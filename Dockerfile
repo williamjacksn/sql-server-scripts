@@ -1,4 +1,4 @@
-FROM python:3.11.1-alpine3.17
+FROM python:3.11.2-alpine3.17
 
 # https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server
 ARG MSODBCSQL_FILE="msodbcsql18_18.1.2.1-1_amd64.apk"
