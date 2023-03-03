@@ -27,5 +27,9 @@ ENV PATH="/home/python/venv/bin:${PATH}" \
     PYTHONUNBUFFERED="1" \
     TZ="Etc/UTC"
 
+COPY --chown=python:python azsql.py /home/python/sql-server-scripts/azsql.py
+COPY --chown=python:python get-employees.py /home/python/sql-server-scripts/get-employees.py
+COPY --chown=python:python pgsql.py /home/python/sql-server-scripts/pgsql.py
+
 LABEL org.opencontainers.image.authors="William Jackson <wjackson@informatica.com>" \
       org.opencontainers.image.source="https://bitb.informatica.com/projects/TS/repos/sql-server-scripts"
