@@ -6,9 +6,24 @@
 #
 --extra-index-url https://alpine-wheels.github.io/index
 
+apscheduler==3.10.1
+    # via -r requirements.in
 notch==2022.1
     # via -r requirements.in
 psycopg2==2.9.5
     # via -r requirements.in
 pyodbc==4.0.35
     # via -r requirements.in
+pytz==2022.7.1
+    # via apscheduler
+pytz-deprecation-shim==0.1.0.post0
+    # via tzlocal
+six==1.16.0
+    # via apscheduler
+tzdata==2022.7
+    # via pytz-deprecation-shim
+tzlocal==4.2
+    # via apscheduler
+
+# The following packages are considered to be unsafe in a requirements file:
+# setuptools
