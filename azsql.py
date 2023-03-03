@@ -1,0 +1,42 @@
+import logging
+import os
+import pyodbc
+
+log = logging.getLogger(__name__)
+
+
+def get_connection(autocommit: bool = True) -> pyodbc.Connection:
+    odbc_keywords = {
+        'Authentication': 'ActiveDirectoryPassword',
+        'Database': os.getenv('SQL_DATABASE'),
+        'Driver': 'ODBC Driver 18 for SQL Server',
+        'PWD': os.getenv('SQL_PWD'),
+        'Server': os.getenv('SQL_SERVER'),
+        'UID': os.getenv('SQL_UID'),
+    }
+    cnx_str = ';'.join(f'{k}={v}' for k, v in odbc_keywords.items())
+    cnx: pyodbc.Connection = pyodbc.connect(cnx_str)
+    cnx.autocommit = autocommit
+    return cnx
+
+
+def get_wd_employees(cnx: pyodbc.Connection):
+    log.info('Getting employee data from Azure EDW')
+    cur = cnx.cursor()
+    sql = '''
+        select
+            snap_date, employee_id, employee_name, last_name, first_name, business_title, worker_status, employee_type,
+            job_code, job_title, job_family, cost_center, cost_center_number, cost_center_name, function_hierarchy,
+            [function], sub_function, infa_business_unit, infa_business_unit_head, manager, work_location,
+            work_location_country, region, subregion, hire_date, business_unit, length_of_service, hrbp_name,
+            hrbp_name_by_location, management_level, work_location_state, vp_person_rolls_up_to, svp_person_rolls_up_to,
+            evp_person_rolls_up_to, job_profile, direct_reports_with_cntrcts, direct_reports_without_cntrcts,
+            manager_level_01, manager_level_02, manager_level_03, manager_level_04, manager_level_05, manager_level_06,
+            manager_level_07, manager_level_08, cost_center_hierarchy, email_primary_work, bu_executive,
+            contingent_worker_type, cntngnt_worker_current_active, term_date, cost_center_hier_as_of_term_dt,
+            continuous_service_date, manager_id, supervisory_organization, country, time_in_job_profile, uar_entrydate,
+            uar_timeinuarjobprofile, uar_entryjobcode, positionid, worker_type, user_alias
+        from enterprise.v_current_wd_public_hc_term_combined
+    '''
+    for row in cur.execute(sql):
+        yield dict(zip([column[0] for column in cur.description], row))

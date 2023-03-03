@@ -1,5 +1,5 @@
 import argparse
-import db
+import azsql
 import notch
 import pyodbc
 
@@ -15,7 +15,7 @@ sql = '''
     where employee_id = ?
 '''
 
-cnx = db.get_connection()
+cnx = azsql.get_connection()
 cur: pyodbc.Cursor = cnx.cursor()
 for row in cur.execute(sql, args.employee_id):
     log.info(f'employee_id: {row.EMPLOYEE_ID}')

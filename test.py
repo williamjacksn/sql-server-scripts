@@ -1,9 +1,9 @@
 import notch
-import db
+import azsql
 
 log = notch.make_log('sql-test')
 
-cnx = db.get_connection()
+cnx = azsql.get_connection()
 cur = cnx.cursor()
 cur.execute('select @@version')
 row = cur.fetchone()

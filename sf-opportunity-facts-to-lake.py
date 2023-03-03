@@ -1,4 +1,4 @@
-import db
+import azsql
 import notch
 import os
 import psycopg2.extras
@@ -8,7 +8,7 @@ log = notch.make_log('sf-opportunity-facts-to-lake')
 
 psql_cnx = psycopg2.connect(os.getenv('PSQL_DSN'), cursor_factory=psycopg2.extras.DictCursor)
 
-ms_cnx = db.get_connection()
+ms_cnx = azsql.get_connection()
 cur: pyodbc.Cursor = ms_cnx.cursor()
 
 sql = '''
