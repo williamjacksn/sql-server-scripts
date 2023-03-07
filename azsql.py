@@ -5,6 +5,10 @@ import pyodbc
 log = logging.getLogger(__name__)
 
 
+def _row_to_dict(column_names, row):
+    return dict(zip(column_names, row))
+
+
 def get_connection(autocommit: bool = True) -> pyodbc.Connection:
     odbc_keywords = {
         'Authentication': 'ActiveDirectoryPassword',
@@ -18,6 +22,35 @@ def get_connection(autocommit: bool = True) -> pyodbc.Connection:
     cnx: pyodbc.Connection = pyodbc.connect(cnx_str)
     cnx.autocommit = autocommit
     return cnx
+
+
+def get_sf_accounts(cnx: pyodbc.Connection):
+    log.info('Getting account data from Azure EDW')
+    cur = cnx.cursor()
+    sql = '''
+        select
+            id, industry, accountnumber account_number
+        from sales_ent.account_n_dim_bt
+    '''
+    cur.execute(sql)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
+
+
+def get_sf_opportunities(cnx: pyodbc.Connection):
+    log.info('Getting opportunity data from Azure EDW')
+    cur = cnx.cursor()
+    sql = '''
+        select
+            id, stagename stage_name, new_org_opportunity_number__c opportunity_number
+        from sales_ent.opportunity_n_dim_bt
+        where id is not null
+    '''
+    cur.execute(sql)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
 
 
 def get_wd_employees(cnx: pyodbc.Connection):
@@ -38,5 +71,7 @@ def get_wd_employees(cnx: pyodbc.Connection):
             uar_timeinuarjobprofile, uar_entryjobcode, positionid, worker_type, user_alias
         from enterprise.v_current_wd_public_hc_term_combined
     '''
-    for row in cur.execute(sql):
-        yield dict(zip([column[0] for column in cur.description], row))
+    cur.execute(sql)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)

@@ -76,3 +76,33 @@ def batch_upsert_employees(cnx, records):
         with cnx.cursor() as cur:
             log.info(f'Saving {len(records)} records to Postgres')
             psycopg2.extras.execute_batch(cur, sql, records)
+
+
+def batch_upsert_sf_accounts(cnx, records):
+    sql = '''
+        insert into sf_account_facts (
+            id, account_number, industry
+        ) values (
+            %(id)s, %(account_number)s, %(industry)s
+        ) on conflict (id) do update set
+            account_number = %(account_number)s, industry = %(industry)s
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            log.info(f'Saving {len(records)} records to Postgres')
+            psycopg2.extras.execute_batch(cur, sql, records)
+
+
+def batch_upsert_sf_opportunities(cnx, records):
+    sql = '''
+        insert into sf_op_facts (
+            id, opportunity_number, stage_name
+        ) values (
+            %(id)s, %(opportunity_number)s, %(stage_name)s
+        ) on conflict (id) do update set
+            opportunity_number = %(opportunity_number)s, stage_name = %(stage_name)s
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            log.info(f'Saving {len(records)} records to Postgres')
+            psycopg2.extras.execute_batch(cur, sql, records)

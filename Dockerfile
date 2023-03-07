@@ -28,7 +28,9 @@ ENV PATH="/home/python/venv/bin:${PATH}" \
     TZ="Etc/UTC"
 
 COPY --chown=python:python azsql.py /home/python/sql-server-scripts/azsql.py
+COPY --chown=python:python get-accounts.py /home/python/sql-server-scripts/get-accounts.py
 COPY --chown=python:python get-employees.py /home/python/sql-server-scripts/get-employees.py
+COPY --chown=python:python get-opportunities.py /home/python/sql-server-scripts/get-opportunities.py
 COPY --chown=python:python pgsql.py /home/python/sql-server-scripts/pgsql.py
 
 LABEL org.opencontainers.image.authors="William Jackson <wjackson@informatica.com>" \
