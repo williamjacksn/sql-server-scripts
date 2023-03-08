@@ -24,6 +24,20 @@ def get_sf_account_max_last_modified_at(cnx):
     return row.get('max_last_modified_at')
 
 
+def get_sf_opportunity_max_last_modified_at(cnx):
+    sql = '''
+        select max(last_modified_at) max_last_modified_at
+        from sf_op_facts
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            cur.execute(sql)
+            row = cur.fetchone()
+    if row is None:
+        return
+    return row.get('max_last_modified_at')
+
+
 def batch_upsert_employees(cnx, records):
     sql = '''
         insert into wd_current (
@@ -111,11 +125,12 @@ def batch_upsert_sf_accounts(cnx, records):
 def batch_upsert_sf_opportunities(cnx, records):
     sql = '''
         insert into sf_op_facts (
-            id, opportunity_number, stage_name
+            id, opportunity_number, stage_name, last_modified_at, is_deleted
         ) values (
-            %(id)s, %(opportunity_number)s, %(stage_name)s
+            %(id)s, %(opportunity_number)s, %(stage_name)s, %(last_modified_at)s, %(is_deleted)s::bool
         ) on conflict (id) do update set
-            opportunity_number = %(opportunity_number)s, stage_name = %(stage_name)s
+            opportunity_number = %(opportunity_number)s, stage_name = %(stage_name)s,
+            last_modified_at = %(last_modified_at)s, is_deleted = %(is_deleted)s::bool
     '''
     with cnx:
         with cnx.cursor() as cur:

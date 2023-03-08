@@ -40,16 +40,17 @@ def get_sf_accounts(cnx: pyodbc.Connection, last_modified_at_start):
         yield _row_to_dict(column_names, row)
 
 
-def get_sf_opportunities(cnx: pyodbc.Connection):
-    log.info('Getting opportunity data from Azure EDW')
+def get_sf_opportunities(cnx: pyodbc.Connection, last_modified_at_start):
+    log.info(f'Getting salesforce opportunities modified on or after {last_modified_at_start}')
     cur = cnx.cursor()
     sql = '''
         select
-            id, stagename stage_name, new_org_opportunity_number__c opportunity_number
+            id, stagename stage_name, new_org_opportunity_number__c opportunity_number,
+            lastmodifieddate last_modified_at, isdeleted is_deleted
         from sales_ent.opportunity_n_dim_bt
-        where id is not null
+        where id is not null and lastmodifieddate >= ?
     '''
-    cur.execute(sql)
+    cur.execute(sql, last_modified_at_start)
     column_names = [column[0] for column in cur.description]
     for row in cur:
         yield _row_to_dict(column_names, row)

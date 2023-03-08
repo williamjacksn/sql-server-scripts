@@ -1,5 +1,6 @@
 import apscheduler.schedulers.blocking
 import azsql
+import datetime
 import notch
 import os
 import pgsql
@@ -25,9 +26,13 @@ def main_job(repeat_interval_hours: int = None):
     az_cnx = azsql.get_connection()
     pg_cnx = pgsql.get_connection()
 
+    last_modified_at_start = pgsql.get_sf_opportunity_max_last_modified_at(pg_cnx)
+    if last_modified_at_start is None:
+        last_modified_at_start = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
+
     records = []
     total = 0
-    for row in azsql.get_sf_opportunities(az_cnx):
+    for row in azsql.get_sf_opportunities(az_cnx, last_modified_at_start):
         total += 1
         records.append(row)
         if len(records) > 999:
