@@ -24,15 +24,17 @@ def get_connection(autocommit: bool = True) -> pyodbc.Connection:
     return cnx
 
 
-def get_sf_accounts(cnx: pyodbc.Connection):
-    log.info('Getting account data from Azure EDW')
+def get_sf_accounts(cnx: pyodbc.Connection, last_modified_at_start):
+    log.info(f'Getting salesforce accounts modified on or after {last_modified_at_start}')
     cur = cnx.cursor()
     sql = '''
         select
-            id, industry, accountnumber account_number
+            id, industry, new_org_account_number__c account_number, lastmodifieddate last_modified_at,
+            isdeleted is_deleted
         from sales_ent.account_n_dim_bt
+        where lastmodifieddate >= ?
     '''
-    cur.execute(sql)
+    cur.execute(sql, last_modified_at_start)
     column_names = [column[0] for column in cur.description]
     for row in cur:
         yield _row_to_dict(column_names, row)

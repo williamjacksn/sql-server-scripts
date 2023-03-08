@@ -10,6 +10,20 @@ def get_connection():
     return cnx
 
 
+def get_sf_account_max_last_modified_at(cnx):
+    sql = '''
+        select max(last_modified_at) max_last_modified_at
+        from sf_account_facts
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            cur.execute(sql)
+            row = cur.fetchone()
+    if row is None:
+        return
+    return row.get('max_last_modified_at')
+
+
 def batch_upsert_employees(cnx, records):
     sql = '''
         insert into wd_current (
@@ -81,11 +95,12 @@ def batch_upsert_employees(cnx, records):
 def batch_upsert_sf_accounts(cnx, records):
     sql = '''
         insert into sf_account_facts (
-            id, account_number, industry
+            id, account_number, industry, last_modified_at, is_deleted
         ) values (
-            %(id)s, %(account_number)s, %(industry)s
+            %(id)s, %(account_number)s, %(industry)s, %(last_modified_at)s, %(is_deleted)s::bool
         ) on conflict (id) do update set
-            account_number = %(account_number)s, industry = %(industry)s
+            account_number = %(account_number)s, industry = %(industry)s, last_modified_at = %(last_modified_at)s,
+            is_deleted = %(is_deleted)s::bool
     '''
     with cnx:
         with cnx.cursor() as cur:
