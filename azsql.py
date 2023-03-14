@@ -56,6 +56,21 @@ def get_sf_opportunities(cnx: pyodbc.Connection, last_modified_at_start):
         yield _row_to_dict(column_names, row)
 
 
+def get_wd_employee_history(cnx: pyodbc.Connection, employee_id: str):
+    log.info(f'Getting Workday employee history for {employee_id}')
+    cur = cnx.cursor()
+    sql = '''
+        select *
+        from enterprise.v_wd_public_hc_term_combined
+        where employee_id = ?
+        order by snap_date
+    '''
+    cur.execute(sql, employee_id)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
+
+
 def get_wd_employees(cnx: pyodbc.Connection):
     log.info('Getting employee data from Azure EDW')
     cur = cnx.cursor()
