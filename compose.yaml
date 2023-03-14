@@ -3,6 +3,8 @@ services:
     build: .
     entrypoint:
       - /bin/sh
+    environment:
+      AZSQL_DSN: Authentication=ActiveDirectoryPassword;Database=<database-name>;Driver=ODBC Driver 18 for SQL Server;PWD=<password>;Server=<server-name>;UID=<user-name>
     image: 368099029718.dkr.ecr.us-west-2.amazonaws.com/sql-server-scripts
     init: true
     volumes:
