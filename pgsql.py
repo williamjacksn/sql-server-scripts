@@ -6,7 +6,7 @@ log = logging.getLogger(__name__)
 
 
 def get_connection():
-    cnx = psycopg2.connect(os.getenv('PSQL_DSN'), cursor_factory=psycopg2.extras.DictCursor)
+    cnx = psycopg2.connect(os.getenv('PGSQL_DSN'), cursor_factory=psycopg2.extras.DictCursor)
     return cnx
 
 

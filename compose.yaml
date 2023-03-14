@@ -5,6 +5,7 @@ services:
       - /bin/sh
     environment:
       AZSQL_DSN: Authentication=ActiveDirectoryPassword;Database=<database-name>;Driver=ODBC Driver 18 for SQL Server;PWD=<password>;Server=<server-name>;UID=<user-name>
+      PGSQL_DSN: postgres://<user-name>:<password>@<server-name>/<database-name>
     image: 368099029718.dkr.ecr.us-west-2.amazonaws.com/sql-server-scripts
     init: true
     volumes:
