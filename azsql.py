@@ -47,6 +47,53 @@ def get_sf_opportunities(cnx: pyodbc.Connection, last_modified_at_start):
         yield _row_to_dict(column_names, row)
 
 
+def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_start):
+    log.info(f'Getting salesforce opportunities modified on or after {last_modified_at_start}')
+    cur = cnx.cursor()
+    sql = '''
+        with dp as (
+            select distinct l.opportunity_key, p.name product_name
+            from sales_ent.opportunitylineitem_n_fact_bt l
+            left join sales_ent.product2_n_dim_bt p on p.product_key = l.product2_key
+            where l.isdeleted = 0
+        ),
+        op as (
+            select
+                opportunity_key,
+                string_agg(convert(nvarchar(max), product_name), '|') within group (order by product_name) opportunity_products
+            from dp
+            group by opportunity_key
+        )
+        select
+            o.id opportunity_id,
+            o.new_org_opportunity_number__c opportunity_number,
+            o.name opportunity_name,
+            a.billingcountry account_country,
+            a.id account_id,
+            a.name account_name,
+            o.stagename opportunity_stage,
+            o.closedate opportunity_close_date,
+            o.createddate opportunity_created_at,
+            o.lastmodifieddate opportunity_last_modified_at,
+            am.name account_manager_name,
+            am.email account_manager_email,
+            op.opportunity_products
+        from sales_ent.opportunity_n_dim_bt o
+        left join sales_ent.account_n_dim_bt a on a.account_key = o.account_key and a.isdeleted = 0
+        left join sales_ent.territory2_n_dim_bt t on t.territory_key = o.territory2_key and t.isdeleted = 0
+        left join sales_ent.usertert2association_n_dim_bt ut on ut.territory_key = t.territory_key and ut.isdeleted = 0 and ut.roleinterritory2 = 'Account Manager'
+        left join sales_ent.user_n_dim_bt am on am.user_key = ut.user_key and am.isactive = 1
+        left join op on op.opportunity_key = o.opportunity_key
+        where o.isdeleted = 0
+          and o.new_org_opportunity_number__c is not null
+          and o.lastmodifieddate >= ?
+    '''
+    cur.execute(sql, last_modified_at_start)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
+
+
 def get_wd_employee_history(cnx: pyodbc.Connection, employee_id: str):
     log.info(f'Getting Workday employee history for {employee_id}')
     cur = cnx.cursor()

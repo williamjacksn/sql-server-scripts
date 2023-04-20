@@ -31,7 +31,9 @@ COPY --chown=python:python azsql.py /home/python/sql-server-scripts/azsql.py
 COPY --chown=python:python get-accounts.py /home/python/sql-server-scripts/get-accounts.py
 COPY --chown=python:python get-employees.py /home/python/sql-server-scripts/get-employees.py
 COPY --chown=python:python get-opportunities.py /home/python/sql-server-scripts/get-opportunities.py
+COPY --chown=python:python ops_web.py /home/python/sql-server-scripts/ops_web.py
 COPY --chown=python:python pgsql.py /home/python/sql-server-scripts/pgsql.py
+COPY --chown=python:python sync-sf-opportunities-to-ops-web.py /home/python/sql-server-scripts/sync-sf-opportunities-to-ops-web.py
 
 LABEL org.opencontainers.image.authors="William Jackson <wjackson@informatica.com>" \
       org.opencontainers.image.source="https://bitb.informatica.com/projects/TS/repos/sql-server-scripts"
