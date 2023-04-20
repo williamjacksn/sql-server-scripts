@@ -22,7 +22,7 @@ six==1.16.0
     # via apscheduler
 tzdata==2023.3
     # via pytz-deprecation-shim
-tzlocal==4.2
+tzlocal==4.3
     # via apscheduler
 
 # The following packages are considered to be unsafe in a requirements file:
