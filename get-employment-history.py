@@ -1,16 +1,17 @@
 import argparse
-import azsql
+import az.cnx
 import notch
+import os
 
-log = notch.make_log('employment-history')
+log = notch.make_log('sql_server_scripts.get_employment_history')
 
 parser = argparse.ArgumentParser()
 parser.add_argument('employee_id')
 args = parser.parse_args()
 
-cnx = azsql.get_connection()
+cnx = az.cnx.get_connection(os.getenv('AZSQL_DSN'))
 
-for row in azsql.get_wd_employee_history(cnx, args.employee_id):
+for row in az.cnx.get_wd_employee_history(cnx, args.employee_id):
     items = [
         row.get('SNAP_DATE').date(),
         row.get('EMPLOYEE_ID'),

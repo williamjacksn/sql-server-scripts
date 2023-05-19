@@ -1,5 +1,4 @@
 import logging
-import os
 import pyodbc
 
 log = logging.getLogger(__name__)
@@ -9,8 +8,8 @@ def _row_to_dict(column_names, row):
     return dict(zip(column_names, row))
 
 
-def get_connection(autocommit: bool = True) -> pyodbc.Connection:
-    cnx: pyodbc.Connection = pyodbc.connect(os.getenv('AZSQL_DSN'))
+def get_connection(connection_string: str, autocommit: bool = True) -> pyodbc.Connection:
+    cnx: pyodbc.Connection = pyodbc.connect(connection_string)
     cnx.autocommit = autocommit
     return cnx
 
@@ -144,6 +143,20 @@ def get_wd_employee_history(cnx: pyodbc.Connection, employee_id: str):
         from enterprise.v_wd_public_hc_term_combined
         where employee_id = ?
         order by snap_date
+    '''
+    cur.execute(sql, employee_id)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
+
+
+def get_wd_employee_info(cnx: pyodbc.Connection, employee_id: str):
+    log.info(f'Getting Workday employee info for {employee_id}')
+    cur = cnx.cursor()
+    sql = '''
+        select *
+        from enterprise.v_current_wd_public_hc_term_combined
+        where employee_id = ?
     '''
     cur.execute(sql, employee_id)
     column_names = [column[0] for column in cur.description]

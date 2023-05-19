@@ -4,11 +4,6 @@ import psycopg2.extras
 log = logging.getLogger(__name__)
 
 
-def get_connection(connection_string: str):
-    cnx = psycopg2.connect(connection_string, cursor_factory=psycopg2.extras.DictCursor)
-    return cnx
-
-
 def get_sf_opportunities_max_last_modified_at(cnx):
     sql = '''
         select max(opportunity_last_modified_at) max_last_modified_at

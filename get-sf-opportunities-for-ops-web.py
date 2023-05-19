@@ -1,46 +1,41 @@
 import apscheduler.schedulers.blocking
-import azsql
+import az.cnx
+import common
 import datetime
 import notch
-import ops_web
 import os
+import pg.cnx
+import pg.ops_web
 import signal
 import sys
 import time
 
+
 log = notch.make_log('sql_server_scripts.sync_sf_opportunities_to_ops_web')
-
-
-def human_duration(duration: int) -> str:
-    if duration > 60:
-        minutes = duration // 60
-        seconds = duration % 60
-        return f'{minutes}m{seconds}s'
-    return f'{duration}s'
 
 
 def main_job(repeat_interval_hours: int = None):
     start = time.monotonic()
     log.info('Running the main job')
 
-    az_cnx = azsql.get_connection()
-    pg_cnx = ops_web.get_connection(os.getenv('PGSQL_DSN'))
+    az_cnx = az.cnx.get_connection(os.getenv('AZSQL_DSN'))
+    pg_cnx = pg.cnx.get_connection(os.getenv('PGSQL_DSN'))
 
-    last_modified_at_start = ops_web.get_sf_opportunities_max_last_modified_at(pg_cnx)
+    last_modified_at_start = pg.ops_web.get_sf_opportunities_max_last_modified_at(pg_cnx)
     if last_modified_at_start is None:
         last_modified_at_start = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
 
     records = []
     total = 0
-    for row in azsql.get_sf_opportunities_for_ops_web(az_cnx, last_modified_at_start):
+    for row in az.cnx.get_sf_opportunities_for_ops_web(az_cnx, last_modified_at_start):
         total += 1
         records.append(row)
         if len(records) > 999:
-            ops_web.batch_upsert_sf_opportunities(pg_cnx, records)
+            pg.ops_web.batch_upsert_sf_opportunities(pg_cnx, records)
             records = []
 
     if len(records) > 0:
-        ops_web.batch_upsert_sf_opportunities(pg_cnx, records)
+        pg.ops_web.batch_upsert_sf_opportunities(pg_cnx, records)
 
     log.info(f'Total records: {total}')
 
@@ -52,7 +47,7 @@ def main_job(repeat_interval_hours: int = None):
     else:
         repeat_message = 'quitting'
     duration = int(time.monotonic() - start)
-    log.info(f'Main job complete in {human_duration(duration)}, {repeat_message}')
+    log.info(f'Main job complete in {common.human_duration(duration)}, {repeat_message}')
 
 
 def main():

@@ -1,46 +1,35 @@
 import apscheduler.schedulers.blocking
-import azsql
-import datetime
+import az.cnx
+import common
 import notch
 import os
-import pgsql
+import pg.cnx
+import pg.data_lake_postgres
 import signal
 import sys
 import time
 
-log = notch.make_log('sql_server_scripts.get_accounts')
-
-
-def human_duration(duration: int) -> str:
-    if duration > 60:
-        minutes = duration // 60
-        seconds = duration % 60
-        return f'{minutes}m{seconds}s'
-    return f'{duration}s'
+log = notch.make_log('sql_server_scripts.get_employees')
 
 
 def main_job(repeat_interval_hours: int = None):
     start = time.monotonic()
     log.info('Running the main job')
 
-    az_cnx = azsql.get_connection()
-    pg_cnx = pgsql.get_connection()
-
-    last_modified_at_start = pgsql.get_sf_account_max_last_modified_at(pg_cnx)
-    if last_modified_at_start is None:
-        last_modified_at_start = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
+    az_cnx = az.cnx.get_connection(os.getenv('AZSQL_DSN'))
+    pg_cnx = pg.cnx.get_connection(os.getenv('PGSQL_DSN'))
 
     records = []
     total = 0
-    for row in azsql.get_sf_accounts(az_cnx, last_modified_at_start):
+    for row in az.cnx.get_wd_employees(az_cnx):
         total += 1
         records.append(row)
         if len(records) > 999:
-            pgsql.batch_upsert_sf_accounts(pg_cnx, records)
+            pg.data_lake_postgres.batch_upsert_employees(pg_cnx, records)
             records = []
 
     if len(records) > 0:
-        pgsql.batch_upsert_sf_accounts(pg_cnx, records)
+        pg.data_lake_postgres.batch_upsert_employees(pg_cnx, records)
 
     log.info(f'Total records: {total}')
 
@@ -52,7 +41,7 @@ def main_job(repeat_interval_hours: int = None):
     else:
         repeat_message = 'quitting'
     duration = int(time.monotonic() - start)
-    log.info(f'Main job complete in {human_duration(duration)}, {repeat_message}')
+    log.info(f'Main job complete in {common.human_duration(duration)}, {repeat_message}')
 
 
 def main():

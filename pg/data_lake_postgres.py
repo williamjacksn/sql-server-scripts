@@ -1,41 +1,7 @@
 import logging
-import os
 import psycopg2.extras
 
 log = logging.getLogger(__name__)
-
-
-def get_connection():
-    cnx = psycopg2.connect(os.getenv('PGSQL_DSN'), cursor_factory=psycopg2.extras.DictCursor)
-    return cnx
-
-
-def get_sf_account_max_last_modified_at(cnx):
-    sql = '''
-        select max(last_modified_at) max_last_modified_at
-        from sf_account_facts
-    '''
-    with cnx:
-        with cnx.cursor() as cur:
-            cur.execute(sql)
-            row = cur.fetchone()
-    if row is None:
-        return
-    return row.get('max_last_modified_at')
-
-
-def get_sf_opportunity_max_last_modified_at(cnx):
-    sql = '''
-        select max(last_modified_at) max_last_modified_at
-        from sf_op_facts
-    '''
-    with cnx:
-        with cnx.cursor() as cur:
-            cur.execute(sql)
-            row = cur.fetchone()
-    if row is None:
-        return
-    return row.get('max_last_modified_at')
 
 
 def batch_upsert_employees(cnx, records):
@@ -99,38 +65,6 @@ def batch_upsert_employees(cnx, records):
             time_in_job_profile = %(time_in_job_profile)s, uar_entrydate = %(uar_entrydate)s,
             uar_timeinuarjobprofile = %(uar_timeinuarjobprofile)s, uar_entryjobcode = %(uar_entryjobcode)s,
             positionid = %(positionid)s, worker_type = %(worker_type)s, user_alias = %(user_alias)s
-    '''
-    with cnx:
-        with cnx.cursor() as cur:
-            log.info(f'Saving {len(records)} records to Postgres')
-            psycopg2.extras.execute_batch(cur, sql, records)
-
-
-def batch_upsert_sf_accounts(cnx, records):
-    sql = '''
-        insert into sf_account_facts (
-            id, account_number, industry, last_modified_at, is_deleted
-        ) values (
-            %(id)s, %(account_number)s, %(industry)s, %(last_modified_at)s, %(is_deleted)s::bool
-        ) on conflict (id) do update set
-            account_number = %(account_number)s, industry = %(industry)s, last_modified_at = %(last_modified_at)s,
-            is_deleted = %(is_deleted)s::bool
-    '''
-    with cnx:
-        with cnx.cursor() as cur:
-            log.info(f'Saving {len(records)} records to Postgres')
-            psycopg2.extras.execute_batch(cur, sql, records)
-
-
-def batch_upsert_sf_opportunities(cnx, records):
-    sql = '''
-        insert into sf_op_facts (
-            id, opportunity_number, stage_name, last_modified_at, is_deleted
-        ) values (
-            %(id)s, %(opportunity_number)s, %(stage_name)s, %(last_modified_at)s, %(is_deleted)s::bool
-        ) on conflict (id) do update set
-            opportunity_number = %(opportunity_number)s, stage_name = %(stage_name)s,
-            last_modified_at = %(last_modified_at)s, is_deleted = %(is_deleted)s::bool
     '''
     with cnx:
         with cnx.cursor() as cur:
