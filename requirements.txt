@@ -16,13 +16,9 @@ pyodbc==4.0.39
     # via -r requirements.in
 pytz==2023.3
     # via apscheduler
-pytz-deprecation-shim==0.1.0.post0
-    # via tzlocal
 six==1.16.0
     # via apscheduler
-tzdata==2023.3
-    # via pytz-deprecation-shim
-tzlocal==4.3
+tzlocal==5.0.1
     # via apscheduler
 
 # The following packages are considered to be unsafe in a requirements file:
