@@ -94,6 +94,48 @@ def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_st
         yield _row_to_dict(column_names, row)
 
 
+def get_vh_activities(cnx: pyodbc.Connection, last_modified_at_start):
+    log.info(f'Getting Vivun Hero activities modified on or after {last_modified_at_start}')
+    cur = cnx.cursor()
+    sql = '''
+        select
+            a.vh2__opportunity__c opportunity_id,
+            null engagement_id,
+            a.id activity_id,
+            a.vh2__focus__c activity_category,
+            u.name activity_sc,
+            a.vh2__type__c activity_type,
+            'Remote' activity_location,
+            a.activity_focus__c activity_qualifier,
+            a.vh2__description__c activity_note,
+            a.vh2__date__c activity_start_date,
+            a.vh2__hours__c * 60 activity_duration,
+            null demo_product,
+            a.vh2__account__c account_id,
+            null marketing_campaign,
+            a.createddate created_at,
+            u.employeenumber employee_number,
+            o.deal_forecast_revenue__c sales_forecast_revenue,
+            null enablement_type,
+            null op_substage,
+            a.vh2__created_stage__c op_stage,
+            o.forecastcategory op_forecast_category,
+            null demo_on_unity,
+            null success_activity_id,
+            null ecosystem_resources_used,
+            a.lastmodifieddate modified_at
+        from sales_ent.vh2_hero_activity_n_dim_bt a
+        left join sales_ent.user_n_dim_bt u on u.id = a.ownerid
+        left join sales_ent.opportunity_n_dim_bt o on o.opportunity_key = a.opportunity_key
+        where a.isdeleted = 0
+          and a.lastmodifieddate >= ?
+    '''
+    cur.execute(sql, last_modified_at_start)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
+
+
 def get_wd_employee_history(cnx: pyodbc.Connection, employee_id: str):
     log.info(f'Getting Workday employee history for {employee_id}')
     cur = cnx.cursor()
