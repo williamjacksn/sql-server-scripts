@@ -29,6 +29,7 @@ ENV PATH="/home/python/venv/bin:${PATH}" \
 
 COPY --chown=python:python az /home/python/sql-server-scripts/az
 COPY --chown=python:python pg /home/python/sql-server-scripts/pg
+COPY --chown=python:python common.py /home/python/sql-server-scripts/common.py
 COPY --chown=python:python get-sf-accounts.py /home/python/sql-server-scripts/get-sf-accounts.py
 COPY --chown=python:python get-sf-opportunities.py /home/python/sql-server-scripts/get-sf-opportunities.py
 COPY --chown=python:python get-sf-opportunities-for-ops-web.py /home/python/sql-server-scripts/get-sf-opportunities-for-ops-web.py
