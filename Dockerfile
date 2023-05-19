@@ -1,4 +1,4 @@
-FROM python:3.11.3-alpine3.17
+FROM python:3.11.3-alpine3.18
 
 # https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server
 ARG MSODBCSQL_FILE="msodbcsql18_18.2.1.1-1_amd64.apk"
@@ -27,13 +27,13 @@ ENV PATH="/home/python/venv/bin:${PATH}" \
     PYTHONUNBUFFERED="1" \
     TZ="Etc/UTC"
 
-COPY --chown=python:python azsql.py /home/python/sql-server-scripts/azsql.py
-COPY --chown=python:python get-accounts.py /home/python/sql-server-scripts/get-accounts.py
-COPY --chown=python:python get-employees.py /home/python/sql-server-scripts/get-employees.py
-COPY --chown=python:python get-opportunities.py /home/python/sql-server-scripts/get-opportunities.py
-COPY --chown=python:python ops_web.py /home/python/sql-server-scripts/ops_web.py
-COPY --chown=python:python pgsql.py /home/python/sql-server-scripts/pgsql.py
-COPY --chown=python:python sync-sf-opportunities-to-ops-web.py /home/python/sql-server-scripts/sync-sf-opportunities-to-ops-web.py
+COPY --chown=python:python az /home/python/sql-server-scripts/az
+COPY --chown=python:python pg /home/python/sql-server-scripts/pg
+COPY --chown=python:python get-sf-accounts.py /home/python/sql-server-scripts/get-sf-accounts.py
+COPY --chown=python:python get-sf-opportunities.py /home/python/sql-server-scripts/get-sf-opportunities.py
+COPY --chown=python:python get-sf-opportunities-for-ops-web.py /home/python/sql-server-scripts/get-sf-opportunities-for-ops-web.py
+COPY --chown=python:python get-vh-activities.py /home/python/sql-server-scripts/get-vh-activities.py
+COPY --chown=python:python get-wd-employees.py /home/python/sql-server-scripts/get-wd-employees.py
 
 LABEL org.opencontainers.image.authors="William Jackson <wjackson@informatica.com>" \
       org.opencontainers.image.source="https://bitb.informatica.com/projects/TS/repos/sql-server-scripts"
