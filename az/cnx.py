@@ -35,8 +35,9 @@ def get_sf_opportunities(cnx: pyodbc.Connection, last_modified_at_start):
     cur = cnx.cursor()
     sql = '''
         select
-            id, stagename stage_name, new_org_opportunity_number__c opportunity_number,
-            lastmodifieddate last_modified_at, isdeleted is_deleted
+            id, isdeleted is_deleted, lastmodifieddate last_modified_at,
+            new_org_opportunity_number__c opportunity_number, vh2__presales_concern__c presales_concern,
+            stagename stage_name, vh2__technical_differentiation__c technical_differentiation
         from sales_ent.opportunity_n_dim_bt
         where id is not null and lastmodifieddate >= ?
     '''
