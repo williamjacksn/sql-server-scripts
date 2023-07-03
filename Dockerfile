@@ -33,6 +33,7 @@ COPY --chown=python:python common.py /home/python/sql-server-scripts/common.py
 COPY --chown=python:python get-sf-accounts.py /home/python/sql-server-scripts/get-sf-accounts.py
 COPY --chown=python:python get-sf-opportunities.py /home/python/sql-server-scripts/get-sf-opportunities.py
 COPY --chown=python:python get-sf-opportunities-for-ops-web.py /home/python/sql-server-scripts/get-sf-opportunities-for-ops-web.py
+COPY --chown=python:python get-sf-users.py /home/python/sql-server-scripts/get-sf-users.py
 COPY --chown=python:python get-vh-activities.py /home/python/sql-server-scripts/get-vh-activities.py
 COPY --chown=python:python get-wd-employees.py /home/python/sql-server-scripts/get-wd-employees.py
 

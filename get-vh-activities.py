@@ -5,7 +5,7 @@ import datetime
 import notch
 import os
 import pg.cnx
-import pg.data_lake_presales
+import pg.data_lake_postgres
 import signal
 import sys
 import time
@@ -20,22 +20,22 @@ def main_job(repeat_interval_hours: int = None):
     az_cnx = az.cnx.get_connection(os.getenv('AZSQL_DSN'))
     pg_cnx = pg.cnx.get_connection(os.getenv('PGSQL_DSN'))
 
-    modified_at_start = pg.data_lake_presales.get_activity_max_modified_at(pg_cnx)
-    if modified_at_start is None:
-        modified_at_start = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
+    last_modified_at_start = pg.data_lake_postgres.get_vh_activities_max_last_modified_at(pg_cnx)
+    if last_modified_at_start is None:
+        last_modified_at_start = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
 
     records = []
     total = 0
 
-    for row in az.cnx.get_vh_activities(az_cnx, modified_at_start):
+    for row in az.cnx.get_vh_activities(az_cnx, last_modified_at_start):
         total += 1
         records.append(row)
         if len(records) > 999:
-            pg.data_lake_presales.batch_upsert_activity(pg_cnx, records)
+            pg.data_lake_postgres.batch_upsert_vh_activities(pg_cnx, records)
             records = []
 
     if len(records) > 0:
-        pg.data_lake_presales.batch_upsert_activity(pg_cnx, records)
+        pg.data_lake_postgres.batch_upsert_vh_activities(pg_cnx, records)
         pass
 
     log.info(f'Total records: {total}')

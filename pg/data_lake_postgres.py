@@ -4,6 +4,13 @@ import psycopg2.extras
 log = logging.getLogger(__name__)
 
 
+def batch_upsert(cnx, sql, records):
+    with cnx:
+        with cnx.cursor() as cur:
+            log.info(f'Saving {len(records)} records to Postgres')
+            psycopg2.extras.execute_batch(cur, sql, records)
+
+
 def batch_upsert_employees(cnx, records):
     sql = '''
         insert into wd_current (
@@ -66,7 +73,68 @@ def batch_upsert_employees(cnx, records):
             uar_timeinuarjobprofile = %(uar_timeinuarjobprofile)s, uar_entryjobcode = %(uar_entryjobcode)s,
             positionid = %(positionid)s, worker_type = %(worker_type)s, user_alias = %(user_alias)s
     '''
+    batch_upsert(cnx, sql, records)
+
+
+def batch_upsert_sf_users(cnx, records):
+    sql = '''
+        insert into sf_users (
+            user_key, id, employee_id, last_modified_at
+        ) values (
+            %(user_key)s, %(id)s, %(employee_id)s, %(last_modified_at)s
+        ) on conflict (user_key) do update set
+            id = %(id)s, employee_id = %(employee_id)s, last_modified_at = %(last_modified_at)s
+    '''
+    batch_upsert(cnx, sql, records)
+
+
+def batch_upsert_vh_activities(cnx, records):
+    sql = '''
+        insert into vh_activities (
+            activity_key, activity_id, owner_id, is_deleted, activity_name,
+            currency_iso_code, created_at, created_by_id, last_modified_at, last_modified_by_id,
+            account_id, created_stage, activity_date, description, focus, duration_hours,
+            opportunity_id, presales_stage, source, status, activity_type, activity_focus,
+            account_key, opportunity_key
+        ) values (
+            %(activity_key)s, %(activity_id)s, %(owner_id)s, %(is_deleted)s::boolean, %(activity_name)s,
+            %(currency_iso_code)s, %(created_at)s, %(created_by_id)s, %(last_modified_at)s, %(last_modified_by_id)s,
+            %(account_id)s, %(created_stage)s, %(activity_date)s, %(description)s, %(focus)s, %(duration_hours)s,
+            %(opportunity_id)s, %(presales_stage)s, %(source)s, %(status)s, %(activity_type)s, %(activity_focus)s,
+            %(account_key)s, %(opportunity_key)s
+        ) on conflict (activity_key) do update set
+            activity_id = %(activity_id)s, owner_id = %(owner_id)s, is_deleted = %(is_deleted)s::boolean,
+            activity_name = %(activity_name)s, currency_iso_code = %(currency_iso_code)s, created_at = %(created_at)s,
+            created_by_id = %(created_by_id)s, last_modified_at = %(last_modified_at)s,
+            last_modified_by_id = %(last_modified_by_id)s, account_id = %(account_id)s,
+            created_stage = %(created_stage)s, activity_date = %(activity_date)s, description = %(description)s,
+            focus = %(focus)s, duration_hours = %(duration_hours)s, opportunity_id = %(opportunity_id)s,
+            presales_stage = %(presales_stage)s, source = %(source)s, status = %(status)s,
+            activity_type = %(activity_type)s, activity_focus = %(activity_focus)s, account_key = %(account_key)s,
+            opportunity_key = %(opportunity_key)s
+    '''
+    batch_upsert(cnx, sql, records)
+
+
+def get_sf_users_max_last_modified_at(cnx):
+    sql = '''
+        select max(last_modified_at) max_last_modified_at from sf_users
+    '''
     with cnx:
         with cnx.cursor() as cur:
-            log.info(f'Saving {len(records)} records to Postgres')
-            psycopg2.extras.execute_batch(cur, sql, records)
+            cur.execute(sql)
+            row = cur.fetchone()
+    if row is not None:
+        return row.get('max_last_modified_at')
+
+
+def get_vh_activities_max_last_modified_at(cnx):
+    sql = '''
+        select max(last_modified_at) max_last_modified_at from vh_activities
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            cur.execute(sql)
+            row = cur.fetchone()
+    if row is not None:
+        return row.get('max_last_modified_at')

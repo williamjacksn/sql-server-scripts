@@ -93,6 +93,20 @@ def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_st
     for row in cur:
         yield _row_to_dict(column_names, row)
 
+def get_sf_users(cnx: pyodbc.Connection, last_modified_at_start):
+    log.info(f'Getting Salesforce users modified on or after {last_modified_at_start}')
+    cur = cnx.cursor()
+    sql = '''
+        select
+            user_key, id, employeenumber employee_id, lastmodifieddate last_modified_at
+        from sales_ent.user_n_dim_bt
+        where employeenumber is not null
+        and lastmodifieddate >= ?
+    '''
+    cur.execute(sql, last_modified_at_start)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
 
 def get_vh_activities(cnx: pyodbc.Connection, last_modified_at_start):
     log.info(f'Getting Vivun Hero activities modified on or after {last_modified_at_start}')
