@@ -50,15 +50,16 @@ def batch_upsert_sf_accounts(cnx, records):
 def batch_upsert_sf_opportunities(cnx, records):
     sql = '''
         insert into sf_op_facts (
-            id, is_deleted, last_modified_at, opportunity_number, presales_concern,
-            stage_name, technical_differentiation
+            close_date, id, is_deleted, last_modified_at, opportunity_number,
+            presales_concern, sales_forecast_revenue_usd, stage_name, technical_differentiation
         ) values (
-            %(id)s, %(is_deleted)s::boolean, %(last_modified_at)s, %(opportunity_number)s, %(presales_concern)s,
-            %(stage_name)s, %(technical_differentiation)s
+            %(close_date)s, %(id)s, %(is_deleted)s::boolean, %(last_modified_at)s, %(opportunity_number)s,
+            %(presales_concern)s, %(sales_forecast_revenue_usd)s, %(stage_name)s, %(technical_differentiation)s
         ) on conflict (id) do update set
-            is_deleted = %(is_deleted)s::boolean, last_modified_at = %(last_modified_at)s,
+            close_date = %(close_date)s, is_deleted = %(is_deleted)s::boolean, last_modified_at = %(last_modified_at)s,
             opportunity_number = %(opportunity_number)s, presales_concern = %(presales_concern)s,
-            stage_name = %(stage_name)s, technical_differentiation = %(technical_differentiation)s
+            sales_forecast_revenue_usd = %(sales_forecast_revenue_usd)s, stage_name = %(stage_name)s,
+            technical_differentiation = %(technical_differentiation)s
     '''
     with cnx:
         with cnx.cursor() as cur:

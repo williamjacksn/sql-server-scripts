@@ -31,15 +31,17 @@ def get_sf_accounts(cnx: pyodbc.Connection, last_modified_at_start):
 
 
 def get_sf_opportunities(cnx: pyodbc.Connection, last_modified_at_start):
-    log.info(f'Getting salesforce opportunities modified on or after {last_modified_at_start}')
+    log.info(f'Getting Salesforce opportunities modified on or after {last_modified_at_start}')
     cur = cnx.cursor()
     sql = '''
         select
-            id, isdeleted is_deleted, lastmodifieddate last_modified_at,
+            closedate close_date, b.id, b.isdeleted is_deleted, lastmodifieddate last_modified_at,
             new_org_opportunity_number__c opportunity_number, vh2__presales_concern__c presales_concern,
-            stagename stage_name, vh2__technical_differentiation__c technical_differentiation
-        from sales_ent.opportunity_n_dim_bt
-        where id is not null and lastmodifieddate >= ?
+            c.usd_deal_forecast_revenue__c sales_forecast_revenue_usd, stagename stage_name,
+            vh2__technical_differentiation__c technical_differentiation
+        from sales_ent.opportunity_n_dim_bt b
+        left join sales_ent.opportunity_n_dim_ct c on c.opportunity_key = b.opportunity_key
+        where b.id is not null and lastmodifieddate >= ?
     '''
     cur.execute(sql, last_modified_at_start)
     column_names = [column[0] for column in cur.description]
@@ -93,6 +95,7 @@ def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_st
     for row in cur:
         yield _row_to_dict(column_names, row)
 
+
 def get_sf_users(cnx: pyodbc.Connection, last_modified_at_start):
     log.info(f'Getting Salesforce users modified on or after {last_modified_at_start}')
     cur = cnx.cursor()
@@ -107,6 +110,7 @@ def get_sf_users(cnx: pyodbc.Connection, last_modified_at_start):
     column_names = [column[0] for column in cur.description]
     for row in cur:
         yield _row_to_dict(column_names, row)
+
 
 def get_vh_activities(cnx: pyodbc.Connection, last_modified_at_start):
     log.info(f'Getting Vivun Hero activities modified on or after {last_modified_at_start}')
