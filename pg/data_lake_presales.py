@@ -10,12 +10,12 @@ def batch_upsert_activity(cnx, records: list[dict]):
             opportunity_id, activity_id, activity_category, activity_sc, activity_type,
             activity_location, activity_qualifier, activity_note, activity_start_date,
             activity_duration, account_id, created_at, employee_number, sales_forecast_revenue,
-            op_stage, op_forecast_category, modified_at
+            op_stage, op_forecast_category, modified_at, vh_activity_is_deleted
         ) values (
             %(opportunity_id)s, %(activity_id)s, %(activity_category)s, %(activity_sc)s, %(activity_type)s,
             %(activity_location)s, %(activity_qualifier)s, %(activity_note)s, %(activity_start_date)s,
             %(activity_duration)s, %(account_id)s, %(created_at)s, %(employee_number)s, %(sales_forecast_revenue)s,
-            %(op_stage)s, %(op_forecast_category)s, %(modified_at)s
+            %(op_stage)s, %(op_forecast_category)s, %(modified_at)s, %(vh_activity_is_deleted)s::boolean
         ) on conflict (activity_id) do update set
             opportunity_id = %(opportunity_id)s, activity_category = %(activity_category)s,
             activity_sc = %(activity_sc)s, activity_type = %(activity_type)s, activity_location = %(activity_location)s,
@@ -23,7 +23,8 @@ def batch_upsert_activity(cnx, records: list[dict]):
             activity_start_date = %(activity_start_date)s, activity_duration = %(activity_duration)s,
             account_id = %(account_id)s, created_at = %(created_at)s, employee_number = %(employee_number)s,
             sales_forecast_revenue = %(sales_forecast_revenue)s, op_stage = %(op_stage)s,
-            op_forecast_category = %(op_forecast_category)s, modified_at = %(modified_at)s  
+            op_forecast_category = %(op_forecast_category)s, modified_at = %(modified_at)s,
+            vh_activity_is_deleted = %(vh_activity_is_deleted)s::boolean
     '''
     with cnx:
         with cnx.cursor() as cur:
@@ -65,6 +66,17 @@ def batch_upsert_sf_opportunities(cnx, records):
         with cnx.cursor() as cur:
             log.info(f'Saving {len(records)} records to Postgres')
             psycopg2.extras.execute_batch(cur, sql, records)
+
+
+def delete_deleted_activities(cnx):
+    log.info('Deleting records for deleted activities')
+    sql = '''
+        delete from activity
+        where vh_activity_is_deleted is true
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            cur.execute(sql)
 
 
 def get_activity_max_modified_at(cnx):
