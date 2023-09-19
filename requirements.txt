@@ -6,7 +6,7 @@
 #
 --extra-index-url https://alpine-wheels.github.io/index
 
-apscheduler==3.10.1
+apscheduler==3.10.4
     # via -r requirements.in
 notch==2022.1
     # via -r requirements.in
@@ -20,6 +20,3 @@ six==1.16.0
     # via apscheduler
 tzlocal==5.0.1
     # via apscheduler
-
-# The following packages are considered to be unsafe in a requirements file:
-# setuptools
