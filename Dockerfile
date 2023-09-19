@@ -1,8 +1,8 @@
 FROM python:3.11.5-alpine3.18
 
 # https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server
-ARG MSODBCSQL_FILE="msodbcsql18_18.2.1.1-1_amd64.apk"
-ARG MSODBCSQL_URL="https://download.microsoft.com/download/1/f/f/1fffb537-26ab-4947-a46a-7a45c27f6f77/${MSODBCSQL_FILE}"
+ARG MSODBCSQL_FILE="msodbcsql18_18.3.1.1-1_amd64.apk"
+ARG MSODBCSQL_URL="https://download.microsoft.com/download/3/5/5/355d7943-a338-41a7-858d-53b259ea33f5/${MSODBCSQL_FILE}"
 
 RUN /usr/bin/wget "${MSODBCSQL_URL}" \
  && /bin/echo " " | /sbin/apk add --allow-untrusted --no-cache "${MSODBCSQL_FILE}" \
