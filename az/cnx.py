@@ -37,7 +37,8 @@ def get_sf_opportunities(cnx: pyodbc.Connection, last_modified_at_start):
         select
             closedate close_date, b.id, b.isdeleted is_deleted, lastmodifieddate last_modified_at,
             new_org_opportunity_number__c opportunity_number, vh2__presales_concern__c presales_concern,
-            c.usd_deal_forecast_revenue__c sales_forecast_revenue_usd, stagename stage_name,
+            c.usd_deal_forecast_revenue__c sales_forecast_revenue_usd,
+            coalesce(c.sales_substage_infaway_label, b.stagename) stage_name,
             vh2__technical_differentiation__c technical_differentiation
         from sales_ent.opportunity_n_dim_bt b
         left join sales_ent.opportunity_n_dim_ct c on c.opportunity_key = b.opportunity_key
@@ -73,7 +74,7 @@ def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_st
             a.billingcountry account_country,
             a.id account_id,
             a.name account_name,
-            o.stagename opportunity_stage,
+            coalesce(c.sales_substage_infaway_label, o.stagename) opportunity_stage,
             o.closedate opportunity_close_date,
             o.createddate opportunity_created_at,
             o.lastmodifieddate opportunity_last_modified_at,
@@ -81,6 +82,7 @@ def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_st
             am.email account_manager_email,
             op.opportunity_products
         from sales_ent.opportunity_n_dim_bt o
+        left join sales_ent.opportunity_n_dim_ct c on c.opportunity_key = o.opportunity_key
         left join sales_ent.account_n_dim_bt a on a.account_key = o.account_key and a.isdeleted = 0
         left join sales_ent.territory2_n_dim_bt t on t.territory_key = o.territory2_key and t.isdeleted = 0
         left join sales_ent.usertert2association_n_dim_bt ut on ut.territory_key = t.territory_key and ut.isdeleted = 0 and ut.roleinterritory2 = 'Account Manager'
@@ -125,7 +127,7 @@ def get_vh_activities(cnx: pyodbc.Connection, last_modified_at_start):
             a.currencyisocode currency_iso_code,
             a.createddate created_at,
             a.createdbyid created_by_id,
-            a.lastmodifieddate last_modified_at,
+            a.dw_update_dt last_modified_at,
             a.lastmodifiedbyid last_modified_by_id,
             a.vh2__account__c account_id,
             a.vh2__created_stage__c created_stage,
@@ -142,7 +144,8 @@ def get_vh_activities(cnx: pyodbc.Connection, last_modified_at_start):
             a.account_key,
             a.opportunity_key
         from sales_ent.vh2_hero_activity_n_dim_bt a
-        where a.lastmodifieddate >= ?
+        where a.dw_update_dt >= ?
+        order by a.dw_update_dt
     '''
     cur.execute(sql, last_modified_at_start)
     column_names = [column[0] for column in cur.description]
@@ -179,13 +182,14 @@ def get_vh_activities_old(cnx: pyodbc.Connection, last_modified_at_start):
             null demo_on_unity,
             null success_activity_id,
             null ecosystem_resources_used,
-            a.lastmodifieddate modified_at,
+            a.dw_update_dt modified_at,
             a.isdeleted vh_activity_is_deleted
         from sales_ent.vh2_hero_activity_n_dim_bt a
         left join sales_ent.user_n_dim_bt u on u.id = a.ownerid
         left join sales_ent.opportunity_n_dim_bt o on o.opportunity_key = a.opportunity_key
         where a.isdeleted = 0
-          and a.lastmodifieddate >= ?
+          and a.dw_update_dt >= ?
+        order by a.dw_update_dt
     '''
     cur.execute(sql, last_modified_at_start)
     column_names = [column[0] for column in cur.description]
