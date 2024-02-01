@@ -8,15 +8,15 @@
 
 apscheduler==3.10.4
     # via -r requirements.in
-notch==2022.1
+notch==2023.1
     # via -r requirements.in
-psycopg2==2.9.7
+psycopg2==2.9.9
     # via -r requirements.in
-pyodbc==4.0.39
+pyodbc==5.0.1
     # via -r requirements.in
-pytz==2023.3.post1
+pytz==2023.4
     # via apscheduler
 six==1.16.0
     # via apscheduler
-tzlocal==5.0.1
+tzlocal==5.2
     # via apscheduler
