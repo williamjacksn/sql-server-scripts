@@ -11,6 +11,21 @@ def batch_upsert(cnx, sql, records):
             psycopg2.extras.execute_batch(cur, sql, records)
 
 
+def insert_activity_additional(cnx, record):
+    sql = '''
+        insert into activity_additional (
+            activity_category, activity_date, activity_focus, activity_pk, activity_type,
+            description, duration_minutes, employee_id, focus
+        ) values (
+            %(activity_category)s, %(activity_date)s, %(activity_focus)s, %(activity_pk)s, %(activity_type)s,
+            %(description)s, %(duration_minutes)s, %(employee_id)s, %(focus)s
+        )
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            cur.execute(sql, record)
+
+
 def batch_upsert_employees(cnx, records):
     sql = '''
         insert into wd_current (
