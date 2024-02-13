@@ -79,6 +79,7 @@ def get_sf_opportunities_for_ops_web(cnx: pyodbc.Connection, last_modified_at_st
             o.closedate opportunity_close_date,
             o.createddate opportunity_created_at,
             o.lastmodifieddate opportunity_last_modified_at,
+            case o.poc_required__c when 'No' then 0 when 'Yes' then 1 end poc_required,
             am.name account_manager_name,
             am.email account_manager_email,
             op.opportunity_products
