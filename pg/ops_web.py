@@ -29,7 +29,7 @@ def batch_upsert_sf_opportunities(cnx, records):
             %(account_country)s, %(account_id)s, %(account_manager_email)s, %(account_manager_name)s, %(account_name)s,
             %(infaway_stage)s, %(opportunity_close_date)s, %(opportunity_created_at)s, %(opportunity_id)s,
             %(opportunity_last_modified_at)s, %(opportunity_name)s, %(opportunity_number)s, %(opportunity_products)s,
-            %(opportunity_stage)s, %(poc_required)s
+            %(opportunity_stage)s, %(poc_required)s::boolean
         ) on conflict (opportunity_id) do update set
             account_country = excluded.account_country, account_id = excluded.account_id,
             account_manager_email = excluded.account_manager_email,
@@ -39,7 +39,7 @@ def batch_upsert_sf_opportunities(cnx, records):
             opportunity_last_modified_at = excluded.opportunity_last_modified_at,
             opportunity_name = excluded.opportunity_name, opportunity_number = excluded.opportunity_number,
             opportunity_products = excluded.opportunity_products, opportunity_stage = excluded.opportunity_stage,
-            poc_required = excluded.poc_required
+            poc_required = excluded.poc_required::boolean
     '''
     with cnx:
         with cnx.cursor() as cur:
