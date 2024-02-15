@@ -21,23 +21,25 @@ def get_sf_opportunities_max_last_modified_at(cnx):
 def batch_upsert_sf_opportunities(cnx, records):
     sql = '''
         insert into sf_opportunities (
-            opportunity_id, opportunity_number, opportunity_name, account_country, account_id,
-            account_name, opportunity_stage, opportunity_close_date, opportunity_created_at,
-            opportunity_last_modified_at, account_manager_name, account_manager_email,
-            opportunity_products
+            account_country, account_id, account_manager_email, account_manager_name, account_name,
+            infaway_stage, opportunity_close_date, opportunity_created_at, opportunity_id,
+            opportunity_last_modified_at, opportunity_name, opportunity_number, opportunity_products,
+            opportunity_stage, poc_required
         ) values (
-            %(opportunity_id)s, %(opportunity_number)s, %(opportunity_name)s, %(account_country)s, %(account_id)s,
-            %(account_name)s, %(opportunity_stage)s, %(opportunity_close_date)s, %(opportunity_created_at)s,
-            %(opportunity_last_modified_at)s, %(account_manager_name)s, %(account_manager_email)s,
-            %(opportunity_products)s
+            %(account_country)s, %(account_id)s, %(account_manager_email)s, %(account_manager_name)s, %(account_name)s,
+            %(infaway_stage)s, %(opportunity_close_date)s, %(opportunity_created_at)s, %(opportunity_id)s,
+            %(opportunity_last_modified_at)s, %(opportunity_name)s, %(opportunity_number)s, %(opportunity_products)s,
+            %(opportunity_stage)s, %(poc_required)s
         ) on conflict (opportunity_id) do update set
-            opportunity_number = %(opportunity_number)s, opportunity_name = %(opportunity_name)s,
-            account_country = %(account_country)s, account_id = %(account_id)s, account_name = %(account_name)s,
-            opportunity_stage = %(opportunity_stage)s, opportunity_close_date = %(opportunity_close_date)s,
-            opportunity_created_at = %(opportunity_created_at)s,
-            opportunity_last_modified_at = %(opportunity_last_modified_at)s,
-            account_manager_name = %(account_manager_name)s, account_manager_email = %(account_manager_email)s,
-            opportunity_products = %(opportunity_products)s
+            account_country = excluded.account_country, account_id = excluded.account_id,
+            account_manager_email = excluded.account_manager_email,
+            account_manager_name = excluded.account_manager_name, account_name = excluded.account_name,
+            infaway_stage = excluded.infaway_stage, opportunity_close_date = excluded.opportunity_close_date,
+            opportunity_created_at = excluded.opportunity_created_at,
+            opportunity_last_modified_at = excluded.opportunity_last_modified_at,
+            opportunity_name = excluded.opportunity_name, opportunity_number = excluded.opportunity_number,
+            opportunity_products = excluded.opportunity_products, opportunity_stage = excluded.opportunity_stage,
+            poc_required = excluded.poc_required
     '''
     with cnx:
         with cnx.cursor() as cur:
