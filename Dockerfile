@@ -37,6 +37,7 @@ COPY --chown=python:python get-sf-users.py /home/python/sql-server-scripts/get-s
 COPY --chown=python:python get-vh-activities.py /home/python/sql-server-scripts/get-vh-activities.py
 COPY --chown=python:python get-vh-activities-old.py /home/python/sql-server-scripts/get-vh-activities-old.py
 COPY --chown=python:python get-wd-employees.py /home/python/sql-server-scripts/get-wd-employees.py
+COPY --chown=python:python get-wd-on-leave.py /home/python/sql-server-scripts/get-wd-on-leave.py
 
 LABEL org.opencontainers.image.authors="William Jackson <wjackson@informatica.com>" \
       org.opencontainers.image.source="https://bitb.informatica.com/projects/TS/repos/sql-server-scripts"

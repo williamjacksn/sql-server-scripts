@@ -131,6 +131,14 @@ def batch_upsert_vh_activities(cnx, records):
     batch_upsert(cnx, sql, records)
 
 
+def batch_upsert_wd_on_leave(cnx, records):
+    sql = '''
+        insert into wd_on_leave (employee_id, on_leave_date) values (%(employee_id)s, %(on_leave_date)s)
+        on conflict (employee_id, on_leave_date) do nothing
+    '''
+    batch_upsert(cnx, sql, records)
+
+
 def get_sf_users_max_last_modified_at(cnx):
     sql = '''
         select max(last_modified_at) max_last_modified_at from sf_users
@@ -153,3 +161,15 @@ def get_vh_activities_max_last_modified_at(cnx):
             row = cur.fetchone()
     if row is not None:
         return row.get('max_last_modified_at')
+
+
+def get_wd_on_leave_max_date(cnx):
+    sql = '''
+        select max(on_leave_date) max_on_leave_date from wd_on_leave
+    '''
+    with cnx:
+        with cnx.cursor() as cur:
+            cur.execute(sql)
+            row = cur.fetchone()
+    if row is not None:
+        return row.get('max_on_leave_date')

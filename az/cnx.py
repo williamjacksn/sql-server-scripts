@@ -9,7 +9,7 @@ def _row_to_dict(column_names, row):
 
 
 def get_connection(connection_string: str, autocommit: bool = True) -> pyodbc.Connection:
-    cnx: pyodbc.Connection = pyodbc.connect(connection_string)
+    cnx: pyodbc.Connection = pyodbc.connect(connection_string, timeout=60)
     cnx.autocommit = autocommit
     return cnx
 
@@ -247,6 +247,22 @@ def get_wd_employees(cnx: pyodbc.Connection):
         from enterprise.v_current_wd_public_hc_term_combined
     '''
     cur.execute(sql)
+    column_names = [column[0] for column in cur.description]
+    for row in cur:
+        yield _row_to_dict(column_names, row)
+
+
+def get_wd_leave_dates(cnx: pyodbc.Connection, snap_date_start):
+    log.info(f'Getting employees on leave from Azure EDW after {snap_date_start}')
+    cur = cnx.cursor()
+    sql = '''
+        select cast(snap_date as date) on_leave_date, employee_id
+        from enterprise.v_wd_public_hc_term_combined
+        where worker_status = 'On Leave'
+        and snap_date > ?
+        and datepart(dw, snap_date) between 2 and 6
+    '''
+    cur.execute(sql, snap_date_start)
     column_names = [column[0] for column in cur.description]
     for row in cur:
         yield _row_to_dict(column_names, row)
